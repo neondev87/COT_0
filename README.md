@@ -4,6 +4,22 @@ Aplicación de salas de chat grupal temporales con acceso por código QR, hecha 
 
 Proyecto personal.
 
+## Vista previa
+
+Capturas tomadas en local, sin túnel público y con invitados ficticios.
+
+**Acceso del anfitrión:** aplicación de escritorio en WinUI 3, con modos HOST y ADMIN.
+
+![Acceso del anfitrión en la aplicación de escritorio](docs/images/cot0-acceso-anfitrion.png)
+
+**Invitados desde el celular:** registro en la sala y chat en tiempo real.
+
+<p>
+  <img src="docs/images/cot0-unirse.png" alt="Pantalla para unirse a la sala" width="270">
+  &nbsp;
+  <img src="docs/images/cot0-chat.png" alt="Chat de la sala con dos invitados" width="270">
+</p>
+
 ## Cómo funciona
 
 1. Al iniciar, la aplicación de escritorio levanta un servidor web interno (Blazor Server y SignalR) en `http://localhost:5050`.
@@ -123,6 +139,15 @@ dotnet run --project COT_0.Web
 ```
 
 La sala se abre automáticamente en `http://localhost:5050`.
+
+### Ejecución comprobada
+
+El 21 de diciembre de 2026 se comprobó en Windows 11 con el SDK de .NET 8.0.428, instalado con `winget install --id Microsoft.DotNet.SDK.8 -e`:
+
+- `dotnet build COT_0.sln` compiló sin advertencias ni errores.
+- `dotnet run --project COT_0.Web` levantó la sala en `http://localhost:5050`, solo en la interfaz local. Desde un navegador en vista de celular se probó la entrada a la sala con nombre y facultad y el envío de mensajes entre dos invitados.
+- La aplicación de escritorio arrancó y mostró la pantalla de acceso del anfitrión. Esta revisión no incluyó la apertura de salas con **GENERAR QR**, porque crea un túnel público, ni la tienda de emotes.
+- La guía `/manual` carga, pero sus videos e imágenes dependen de la carpeta `Paths:MediaRoot`, que no está en el repositorio.
 
 ## Estructura del proyecto
 
