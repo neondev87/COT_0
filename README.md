@@ -12,12 +12,20 @@ Capturas tomadas en local, sin túnel público y con invitados ficticios.
 
 ![Acceso del anfitrión en la aplicación de escritorio](docs/images/cot0-acceso-anfitrion.png)
 
-**Invitados desde el celular:** registro en la sala y chat en tiempo real.
+**Panel del anfitrión:** desde aquí se abre la sala, se cambia el fondo, se administran las cuentas y se accede a la tienda de emotes y a la música.
+
+![Panel principal del anfitrión](docs/images/cot0-panel-anfitrion.png)
+
+**Sala activa:** el QR que escanean los invitados, la URL de la sala y la lista de personas conectadas en tiempo real.
+
+![Sala activa con código QR y tres invitados conectados](docs/images/cot0-sala-qr.png)
+
+**Invitados desde el celular:** registro en la sala y chat en tiempo real con emojis.
 
 <p>
-  <img src="docs/images/cot0-unirse.png" alt="Pantalla para unirse a la sala" width="270">
+  <img src="docs/images/cot0-unirse.png" alt="Pantalla para unirse a la sala" width="300">
   &nbsp;
-  <img src="docs/images/cot0-chat.png" alt="Chat de la sala con dos invitados" width="270">
+  <img src="docs/images/cot0-chat.png" alt="Chat de la sala con tres invitados y emojis" width="300">
 </p>
 
 ## Cómo funciona
@@ -146,7 +154,7 @@ El 21 de diciembre de 2026 se comprobó en Windows 11 con el SDK de .NET 8.0.428
 
 - `dotnet build COT_0.sln` compiló sin advertencias ni errores.
 - `dotnet run --project COT_0.Web` levantó la sala en `http://localhost:5050`, solo en la interfaz local. Desde un navegador en vista de celular se probó la entrada a la sala con nombre y facultad y el envío de mensajes entre dos invitados.
-- La aplicación de escritorio arrancó y mostró la pantalla de acceso del anfitrión. Esta revisión no incluyó la apertura de salas con **GENERAR QR**, porque crea un túnel público, ni la tienda de emotes.
+- En la aplicación de escritorio se registró una cuenta de anfitrión ficticia, se configuró la pregunta secreta y se abrió una sala con **GENERAR QR**, con tres invitados conectados desde el navegador. Para las capturas, `cloudflared` se reemplazó por un script local que solo devuelve una URL ficticia (`cot0-demo-local.trycloudflare.com`), así que no se abrió ningún túnel público y el QR de la captura no lleva a ninguna sala. No se probó la tienda de emotes.
 - La guía `/manual` carga, pero sus videos e imágenes dependen de la carpeta `Paths:MediaRoot`, que no está en el repositorio.
 
 ## Estructura del proyecto
