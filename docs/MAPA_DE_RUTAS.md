@@ -225,7 +225,7 @@ Clases chicas sin lógica: `JoinForm` (formulario de perfil), `LeaveReason` (por
 | `ESTRUCTURA.md` | Estructura de la solución y reglas de carpetas. |
 | `MAPA_CARPETAS.md` | Qué carpetas se movieron/renombraron y por qué. |
 | `MAPA_DE_RUTAS.md` | Este documento. |
-| `CUMPLIMIENTO.md` | Cómo se cumple cada cosa que pidió el profe. |
+| `CUMPLIMIENTO.md` | Cómo se cumple cada requisito técnico del proyecto. |
 | `PRUEBAS_MANUALES.md` | Lista de pruebas a mano del Host. |
 | `REPORTE_CIERRE.md` | Cierre de la migración de WPF a WinUI 3. |
 | `CAMBIOS_VISUALES.md` | Qué se simplificó visualmente al pasar a WinUI 3. |
@@ -340,7 +340,7 @@ Regla del botón "regresar" (`Navigator.GoBack`): vuelve a la pantalla anterior 
 
 ## Cómo explicarlo en 3 minutos
 
-> "COT_0 es un chat grupal para el salón, hecho todo en C#. Está dividido en tres proyectos.
+> "COT_0 es un chat grupal con salas temporales, hecho todo en C#. Está dividido en tres proyectos.
 >
 > **Core** es lo que comparten los otros dos: los modelos, como el mensaje o el usuario, y las interfaces, por ejemplo `IRoomService` para saber si la sala está abierta. No depende de nadie.
 >

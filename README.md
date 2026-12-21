@@ -1,102 +1,165 @@
 # COT_0
 
-Chat grupal para el salón, hecho en C# (.NET 8). Proyecto de la materia de C#.
+Aplicación de salas de chat grupal temporales con acceso por código QR, hecha en C# y .NET 8. El anfitrión abre la sala desde una aplicación de escritorio para Windows; los invitados entran desde el navegador del celular, sin instalar nada ni crear una cuenta.
 
-## 1. Qué es y cómo funciona
+Proyecto personal.
 
-El host abre la app en su PC, inicia sesión y toca **GENERAR QR**. En ese momento:
+## Cómo funciona
 
-1. La app ya tiene corriendo un servidor web interno (Blazor Server + SignalR) en `http://localhost:5050`.
-2. Abre un túnel de Cloudflare (`cloudflared`) que le da una URL pública `https://xxxx.trycloudflare.com`.
-3. Abre la sala con un código corto y muestra un QR que apunta a `{URL pública}/join`.
+1. Al iniciar, la aplicación de escritorio levanta un servidor web interno (Blazor Server y SignalR) en `http://localhost:5050`.
+2. Cuando el anfitrión elige **GENERAR QR**, se abre un túnel de Cloudflare que entrega una URL pública temporal.
+3. La sala muestra un QR que apunta a `{URL pública}/join`.
+4. Cada invitado elige nombre, foto y escudo de facultad, y entra al chat en tiempo real.
 
-Los invitados escanean el QR con el celular, eligen nombre, foto y escudo de facultad, y entran al chat en tiempo real. Todo vive en memoria: al cerrar la sala se borran usuarios, mensajes, notas de voz e imágenes. No hay base de datos; lo único que se guarda en disco son archivos JSON del host (usuarios, visitas, sesiones y fondo elegido).
+Los usuarios conectados, los mensajes, las notas de voz y las imágenes del chat se guardan en memoria y se borran al cerrar la sala. No hay base de datos: el equipo del anfitrión solo conserva archivos locales con sus cuentas, compras de emotes, preferencias, visitas y sesiones. El registro de visitas incluye el nombre de cada invitado y la hora de entrada.
 
-## 2. Proyectos
+## Funcionalidades
 
-| Proyecto | Qué hace |
+**Chat para invitados**
+- Mensajes en vivo agrupados por autor, indicador de escritura y avisos de entrada y salida.
+- Imágenes de hasta 5 MB, reducidas en el navegador y validadas en el servidor, con un tope total por sala.
+- Notas de voz de hasta 60 segundos. Las grabadas en WebM/Opus se convierten a WAV en el servidor.
+- Edición del perfil, reconexión automática y guía de uso en `/manual`.
+
+**Panel del anfitrión**
+- Apertura y cierre de la sala, QR, lista de conectados y expulsión de invitados.
+- Biblioteca de música con portadas y control de volumen.
+- Fondos de imagen o video para el inicio y la sala.
+- Manual interactivo con vistas de ejemplo.
+
+**Tienda de emotes**
+- Búsqueda en el catálogo público de 7TV, con compra individual o por carrito.
+- Compra simulada: los precios son de muestra y no se realiza ningún cobro. Cada cuenta puede obtener 10 emotes cada 24 horas.
+- Tickets en PDF por cada compra.
+- Los emotes adquiridos por el anfitrión se habilitan en su sala. Los invitados pueden reportarlos y el anfitrión puede quitarlos o restaurarlos.
+
+**Cuentas**
+- Modo HOST: hasta 20 cuentas locales con pregunta secreta para recuperar el acceso y foto de perfil.
+- Modo ADMIN: hasta 5 administradores, que pueden consultar las compras de todas las cuentas y eliminar cuentas.
+- Contraseñas y respuestas secretas protegidas con PBKDF2-SHA256 y sal propia.
+
+## Tecnologías
+
+| Área | Tecnología |
 |---|---|
-| `COT_0.Core` | Modelos (`User`, `ChatMessage`, `RoomEmote`, `Fondo`…) e interfaces compartidas (`IChatService`, `IRoomService`, `IRoomEmotes`, `IFlagService`, `ITunnelService`, `IBackgroundCatalog`). No depende de nadie. |
-| `COT_0.Web` | Blazor Server + SignalR: páginas `/join`, `/chat` y `/manual`, el hub `/chathub`, el chat en memoria, voz, imágenes y emotes de 7TV. También corre sola para pruebas. |
-| `COT_0.Host` | App de escritorio **WinUI 3**: login (hasta 20 usuarios), dashboard, sala (QR, conectados), emotes, música, fondos y manual de Lain. Levanta la web dentro de su propio proceso y maneja `cloudflared`. |
+| Lenguaje y plataforma | C#, .NET 8 |
+| Aplicación de escritorio | WinUI 3 (Windows App SDK 1.8), CommunityToolkit.Mvvm |
+| Aplicación web | ASP.NET Core, Blazor Server, SignalR, CSS y JavaScript |
+| Audio | Concentus (decodificación de Opus) |
+| QR y documentos | QRCoder, PDFsharp |
+| Persistencia local | Archivos JSON |
+| Servicios externos | Cloudflare Tunnel (`cloudflared`), API de 7TV |
 
-Referencias: `Host → Web, Core` y `Web → Core`. El árbol completo está en `docs/ESTRUCTURA.md`.
+## Requisitos
 
-La configuración está en `COT_0.Host/appsettings.json` (se copia junto al `.exe` al compilar). `COT_0.Web` no tiene `appsettings.json` propio: sola, usa los valores por defecto de sus clases de opciones y el puerto de `Properties/launchSettings.json`.
+- Windows 10 (versión 1809 o posterior) o Windows 11, de 64 bits.
+- [SDK de .NET 8](https://dotnet.microsoft.com/download/dotnet/8.0). Con un SDK más reciente también hace falta el runtime de .NET 8.
+- `cloudflared` para abrir salas desde la aplicación de escritorio.
+- Conexión a internet para el túnel y los emotes.
+- `ffmpeg` es opcional: si está en el `PATH`, se usa para obtener el cuadro fijo de los videos de fondo.
 
-Paquetes NuGet (se bajan solos con `dotnet build`): Microsoft.WindowsAppSDK, CommunityToolkit.Mvvm y QRCoder en el Host; Concentus y SignalR.Client en Web.
+El Windows App SDK se incluye en la carpeta de compilación, por lo que no requiere instalación aparte.
 
-## 3. Requisitos
+## Instalación
 
-- Windows 10 (1809 o más nuevo) u 11, de 64 bits. El Host es WinUI 3 (`net8.0-windows10.0.19041.0`, x64).
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0). Un SDK más nuevo también compila, pero hace falta el runtime de .NET 8 (viene con el SDK 8). No hay `global.json`.
-- No hay que instalar el Windows App SDK aparte: el proyecto lo lleva dentro de la carpeta de salida (`WindowsAppSDKSelfContained`, sin MSIX).
-- cloudflared: `winget install Cloudflare.cloudflared` (o pon su ruta en `Tunnel:CloudflaredPath`).
-- ffmpeg **no hace falta**. Si está en el `PATH`, la pantalla FONDOS lo usa para sacar el cuadro fijo de los videos; si no, usa los métodos de Windows.
-
-## 4. Compilar y correr
-
-Desde la carpeta del repo:
-
-```
+```powershell
+git clone https://github.com/neondev87/COT_0.git
+cd COT_0
+winget install Cloudflare.cloudflared
 dotnet build COT_0.sln
-dotnet run --project COT_0.Host
 ```
 
-La app siempre abre en **ACCESO DEL HOST** (ENTRAR). La primera vez no hay usuarios: usa el enlace **Registrar usuario** (junto a "¿Olvidaste tu contraseña?") y escribe usuario y contraseña dos veces (usuario solo letras con la primera en mayúscula; contraseña de 8 a 20 con al menos un número y un carácter especial; todo hasta `Inputs:MaxCaracteres` = 20). Caben hasta `Usuarios:Maximo` = 20 usuarios en `%LocalAppData%\COT_0\usuarios.json`, con la contraseña y la respuesta secreta hasheadas (PBKDF2 + SHA-256 con salt). La primera vez que cada usuario entra configura su pregunta secreta; si olvida la contraseña, la recupera escribiendo su usuario y contestando esa pregunta. Todos los usuarios entran a lo mismo.
+## Configuración
 
-Si ya tenías la cuenta única de antes, se lee sola como el primer usuario: no hay que hacer nada.
+La configuración está en `COT_0.Host/appsettings.json` y se copia junto al ejecutable al compilar.
 
-Para probar solo la web, sin host: `dotnet run --project COT_0.Web` (la sala se abre sola en `http://localhost:5050`).
+| Clave | Uso |
+|---|---|
+| `Paths:MediaRoot` | Carpeta local de multimedia; debe ajustarse en cada equipo |
+| `Web:Url` | Dirección del servidor interno (`http://localhost:5050`) |
+| `Tunnel:CloudflaredPath` | Ruta de `cloudflared`, si no está en el `PATH` |
+| `Tunnel:StartTimeoutSeconds` | Tiempo máximo de espera del túnel |
+| `Audio:InitialTrack`, `Audio:DefaultVolume` | Pista y volumen iniciales |
+| `Background:DefaultFile` | Fondo inicial |
+| `Store:DailyLimit`, `Store:CooldownHours` | Cupo de la tienda de emotes |
+| `Usuarios:Maximo`, `Admin:Maximo` | Límite de cuentas |
 
-## 5. Carpetas de multimedia (fuera del repo)
+### Archivos multimedia
 
-Música, fondos, portadas, videos de Lain y sonidos del manual **no van en el repo** (están en `.gitignore`). Crea una carpeta `COT_0_P` con esta estructura (el repo puede quedar adentro, en `COT_0_P\COT_0`):
+La música, los fondos y los videos no forman parte del repositorio. `Paths:MediaRoot` debe apuntar a una carpeta con esta estructura:
 
 ```
 COT_0_P\
-├─ fondos\     videos o imágenes de fondo (el inicial es Background:DefaultFile)
-├─ musica\     canciones (.mp3, .wav, .m4a, .aac, .wma); empieza por Audio:DefaultFile
-├─ portadas\   portadas con el mismo nombre que la canción (.jpg, .png, .webp)
-├─ gifs\       lain_tele_web.mp4 y lain_despedida.mp4 (manual de Lain del host)
-└─ manual\     notificacion.mp3 y estatica.wav (manual del host); lain.mp4 y lain-poster.jpg (manual de invitados);
-               opcional: pasos\paso1.png…paso6.png (capturas del manual del host)
+├── fondos\      ← imágenes o videos de fondo
+├── musica\      ← .mp3, .wav, .m4a, .aac o .wma; la pista inicial es Audio_02
+├── portadas\    ← .jpg, .png o .webp con el mismo nombre que la canción
+├── gifs\        ← lain_tele_web.mp4 y lain_despedida.mp4 (manual del anfitrión)
+└── manual\      ← notificacion.mp3, estatica.wav, lain.mp4 y lain-poster.jpg
 ```
 
-Si falta alguna carpeta, la app funciona sin esa parte (sin música, sin fondo, manual sin sonido) y lo avisa en la pantalla correspondiente.
-
-`Paths:MediaRoot` es la única ruta absoluta de la configuración. En `COT_0.Host/appsettings.json` cámbiala por la de tu `COT_0_P`:
+Ejemplo:
 
 ```json
 "Paths": { "MediaRoot": "C:\\Users\\TU_USUARIO\\Documents\\COT_0_P" }
 ```
 
-Las demás rutas (`fondos`, `musica`, `gifs\lain_tele_web.mp4`…) son relativas a ella.
+Si falta una carpeta, la aplicación funciona sin ese contenido y lo indica en la pantalla correspondiente.
 
-`lain.mp4` del manual de invitados es `gifs\lain.gif` convertido una sola vez (H.264, sin audio): `ffmpeg -i gifs\lain.gif -an -c:v libx264 -pix_fmt yuv420p -crf 26 -movflags +faststart -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" manual\lain.mp4` y el poster con `ffmpeg -i gifs\lain.gif -frames:v 1 manual\lain-poster.jpg`.
+## Uso
 
-## 6. Funciones principales
+```powershell
+dotnet run --project COT_0.Host
+```
 
-- **Chat**: mensajes en vivo agrupados por autor, aviso de "escribiendo…", avisos de entrada y salida, y edición del perfil desde el chat. El host ve a los conectados, puede expulsar a alguien y cerrar la sala (todos salen).
-- **Imágenes**: se reducen en el navegador antes de subirse, con vista previa. El servidor valida el formato y el tamaño, y hay un tope total por sala.
-- **Notas de voz**: se graban desde el celular. Si llegan en WebM/Opus se convierten a WAV en el servidor (Concentus, sin ffmpeg) para que suenen también en iPhone.
-- **Tienda de emotes** (pantalla EMOTES, 09/11): pestañas USUARIOS | TIENDA | TICKETS. La TIENDA explora todo 7TV por páginas con buscador; cada usuario del login compra (gratis) hasta `Store:DailyLimit` = 10 emotes cada `Store:CooldownHours` = 24 horas, guardados en `%LocalAppData%\COT_0\compras.json` con su ticket (PDF opcional en el Escritorio, carpeta `COT_0_tickets`). Al abrir la sala, los comprados por quien hizo ENTRAR entran solos al chat.
-- **Emotes de 7TV**: el host elige el set (ID, URL o `global`) en la pantalla EMOTES. Los invitados los usan desde el picker o escribiendo `:`, y pueden reportar uno; el host decide si lo quita, lo ignora o lo restaura.
-- **Música y portadas**: suena la música de `musica\` en orden y en loop; la app abre en silencio (volumen 0) y suena al subir el volumen. La pantalla MÚSICA muestra cada canción con su portada. La firma de Neondev (login, dashboard y sala) trae la barra de volumen.
-- **Fondos**: la pantalla FONDOS muestra las miniaturas de `fondos\`. El fondo elegido se ve en el dashboard y en la sala; los videos pesados arrancan como cuadro fijo.
-- **Manual de Lain**: guía paso a paso en el Host, con Lain en video, avisos tipo notificación y vistas de ejemplo con resaltados. Los invitados tienen su propio manual en `/manual` (enlace en `/join`).
-- **Visitas y sesiones**: cada invitado que entra queda en `visitas.json`, y cada vez que se abre la sala se numera una sesión en `sesiones.json`.
+1. En la primera ejecución, elige **Registrar usuario**. El nombre admite solo letras y la contraseña debe tener de 8 a 20 caracteres, con al menos un número y un carácter especial.
+2. Inicia sesión y configura la pregunta secreta.
+3. Elige **GENERAR QR** y comparte el código con los invitados.
+4. Al terminar, elige **CERRAR SALA** para desconectar a todos y detener el túnel.
 
-## 7. Problemas comunes
+Para probar solo la aplicación web, sin el escritorio ni el túnel:
 
-- **El túnel no levanta.** "No se encontró cloudflared": instálalo con `winget install Cloudflare.cloudflared`, abre una terminal nueva para que tome el PATH, o pon la ruta completa del `.exe` en `Tunnel:CloudflaredPath`. Si tarda: revisa el internet o que un firewall/antivirus no bloquee `cloudflared`; puedes subir `Tunnel:StartTimeoutSeconds`. Los quick tunnels cambian de URL cada vez: el QR se genera de nuevo en cada sesión.
-- **Rutas que no se encuentran (sin música, sin fondo, manual mudo).** `Paths:MediaRoot` apunta a otra PC: cámbiala a tu `COT_0_P`. Los nombres de carpeta y archivo deben coincidir con `appsettings.json`. Arranca con `dotnet run --project COT_0.Host` o desde `bin\`: `appsettings.json` y `wwwroot` tienen que estar junto al `.exe`.
-- **Puerto 5050 ocupado.** Cierra otra instancia de COT_0 o de `COT_0.Web` (`dotnet run`) que siga abierta, o cambia `Web:Url`.
-- **7TV lento.** La API de 7TV a veces tarda; el panel muestra "CARGANDO…" y espera hasta `Chat:EmoteRequestTimeoutSeconds`. Si da "TARDÓ DEMASIADO", vuelve a aplicar el set.
-- **Audio en iPhone.** Safari solo deja sonar audio después de un toque. El micrófono solo funciona por `https` (la URL del túnel), no por `http://IP-local`.
-- **Celular que se desconecta.** Al bloquear la pantalla el celular corta la conexión; al volver, la página reconecta o recarga sola y conserva el perfil.
-- **Empezar de cero.** Borra `%LocalAppData%\COT_0\` (usuarios, visitas, sesiones, fondo elegido y caché de cuadros).
+```powershell
+dotnet run --project COT_0.Web
+```
 
-## 8. Documentación
+La sala se abre automáticamente en `http://localhost:5050`.
 
-En `docs/`: `ESTRUCTURA.md` (árbol comentado), `MAPA_CARPETAS.md` (convención de carpetas), `CAMBIOS_VISUALES.md`, `PRUEBAS_MANUALES.md`, `CUMPLIMIENTO.md`, `PENDIENTES_LIMPIEZA.md` y `REPORTE_CIERRE.md`.
+## Estructura del proyecto
+
+```
+COT_0/
+├── COT_0.sln
+├── COT_0.Core/    ← modelos e interfaces compartidas, sin dependencias
+├── COT_0.Web/     ← aplicación de los invitados: páginas, hub, voz, imágenes y emotes
+├── COT_0.Host/    ← aplicación de escritorio: cuentas, sala, tienda, música y fondos
+└── docs/          ← documentación técnica y de pruebas
+```
+
+`COT_0.Host` depende de `COT_0.Web` y `COT_0.Core`; `COT_0.Web` depende de `COT_0.Core`. El árbol comentado está en [`docs/ESTRUCTURA.md`](docs/ESTRUCTURA.md).
+
+Los datos locales se guardan en `%LocalAppData%\COT_0\`. Para restablecer la aplicación, ciérrala y elimina esa carpeta; se perderán las cuentas, las compras, las fotos y los registros.
+
+## Solución de problemas
+
+| Problema | Qué revisar |
+|---|---|
+| No se encuentra `cloudflared` | Instálalo y abre una terminal nueva, o indica su ruta en `Tunnel:CloudflaredPath` |
+| El túnel tarda o no responde | Conexión a internet, firewall y `Tunnel:StartTimeoutSeconds` |
+| El puerto 5050 está ocupado | Cierra otra instancia de la aplicación o cambia `Web:Url` |
+| No hay música, fondo o sonido | Que `Paths:MediaRoot` y los nombres de archivo coincidan con la configuración |
+| La búsqueda de emotes tarda | La API de 7TV puede demorar; el límite es `Chat:EmoteRequestTimeoutSeconds` |
+| El micrófono no funciona en el celular | El navegador lo permite solo por HTTPS: usa la URL del túnel, no la IP local |
+| El enlace anterior dejó de funcionar | La URL del túnel cambia en cada sesión; comparte el QR nuevo |
+
+## Estado del proyecto
+
+**Implementado:** las funciones descritas en este documento están presentes en el código.
+
+**Limitaciones:**
+
+- La aplicación del anfitrión funciona solo en Windows de 64 bits.
+- Cada instancia administra una sola sala.
+- Cualquier persona con el enlace puede entrar mientras la sala está abierta; el código de sala es informativo y no se solicita.
+- La música se agrega copiando archivos a la carpeta; no hay carga desde la interfaz.
+- No hay un proyecto de pruebas automatizadas. Las pruebas manuales y los casos sin verificar están en [`docs/PRUEBAS_MANUALES.md`](docs/PRUEBAS_MANUALES.md) y [`docs/qa/`](docs/qa/).
+- Los pendientes técnicos están en [`docs/PENDIENTES_LIMPIEZA.md`](docs/PENDIENTES_LIMPIEZA.md).

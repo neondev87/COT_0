@@ -17,7 +17,7 @@ public static class ManualSteps
             ("Toca la carita para abrir los emotes, o escribe : y su nombre.", "emotes"),
             ("¿Un emote ofensivo? Mantenlo presionado (clic derecho en PC) y toca REPORTAR.", "report")),
         Step(ManualView.Music, "Música", "La música ambienta la sala.",
-            ("El host pone la música desde su computadora y suena en el salón.", null),
+            ("El host pone la música desde su computadora y suena en la sala.", null),
             ("¿Quieres otra canción? Pídesela al host en el chat.", null)),
         Step(ManualView.Exit, "Salir", "Para irte, solo cierra la pestaña.",
             ("Si vuelves a escanear el QR, entras con tu mismo perfil.", null),
